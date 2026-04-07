@@ -6,3 +6,15 @@ playwright-report
 test-results
 .DS_Store
 *.log
+docs
+.next
+.turbo
+.env
+.env.local
+.env.*.local
+apps/*/node_modules
+packages/*/node_modules
+apps/*/.next
+apps/*/dist
+apps/*/coverage
+packages/*/dist

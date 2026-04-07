@@ -5,14 +5,20 @@ import tseslint from 'typescript-eslint';
 export default tseslint.config(
   {
     ignores: [
+      'docs/**',
       'dist/**',
       'build/**',
       'coverage/**',
       'node_modules/**',
+      'playwright-report/**',
+      'test-results/**',
       '.next/**',
       '.nuxt/**',
       '.turbo/**',
       'storybook-static/**',
+      'apps/*/.next/**',
+      'apps/*/dist/**',
+      'packages/*/dist/**',
     ],
   },
   {
@@ -27,7 +33,7 @@ export default tseslint.config(
       },
     },
     rules: {
-      'no-console': 'warn',
+      'no-console': 'off',
       'prefer-const': 'error',
       'no-var': 'error',
       '@typescript-eslint/no-unused-vars': [

@@ -1,0 +1,195 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum HirerProfileType {
+  individual
+  company
+}
+
+enum ListingStatus {
+  draft
+  published
+  closed
+}
+
+enum WorkMode {
+  on_site
+  remote
+  hybrid
+}
+
+enum CompensationType {
+  fixed
+  hourly
+  daily
+}
+
+enum ApplicationStatus {
+  submitted
+  reviewing
+  accepted
+  rejected
+}
+
+enum ReportTargetType {
+  user
+  listing
+  message
+}
+
+enum ReportStatus {
+  open
+  resolved
+}
+
+enum AdminActionType {
+  suspend_user
+  hide_listing
+  lock_thread
+}
+
+model User {
+  id            String           @id
+  email         String           @unique
+  displayName   String
+  enabledRoles  String[]
+  locale        String
+  suspended     Boolean          @default(false)
+  createdAt     DateTime         @default(now())
+  authIdentities AuthIdentity[]
+  seekerProfile SeekerProfile?
+  hirerProfile  HirerProfile?
+  ownedListings JobListing[]
+  applications  Application[]
+  messages      Message[]
+  adminActions  AdminAction[]
+  emailCodes    EmailLoginCode[]
+}
+
+model AuthIdentity {
+  id             String   @id
+  userId         String
+  provider       String
+  providerUserId String
+  verifiedEmail  String
+  createdAt      DateTime @default(now())
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerUserId])
+}
+
+model SeekerProfile {
+  userId                   String   @id
+  headline                 String
+  bio                      String
+  skills                   String[]
+  languages                String[]
+  preferredLocations       String[]
+  workModes                String[]
+  compensationExpectation  String
+  availability             String
+  user                     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model HirerProfile {
+  userId            String            @id
+  profileType       HirerProfileType
+  organizationName  String
+  contactName       String
+  summary           String
+  website           String?
+  country           String
+  city              String
+  verified          Boolean           @default(false)
+  user              User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model JobListing {
+  id                    String            @id
+  ownerUserId           String
+  title                 String
+  description           String
+  category              String
+  skills                String[]
+  compensationType      CompensationType
+  compensationAmount    String
+  workMode              WorkMode
+  remote                Boolean
+  country               String
+  city                  String
+  timezone              String
+  languageRequirements  String[]
+  status                ListingStatus
+  createdAt             DateTime          @default(now())
+  owner                 User              @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  applications          Application[]
+}
+
+model Application {
+  id            String            @id
+  listingId     String
+  seekerUserId  String
+  coverNote     String
+  status        ApplicationStatus
+  createdAt     DateTime          @default(now())
+  listing       JobListing        @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  seeker        User              @relation(fields: [seekerUserId], references: [id], onDelete: Cascade)
+  thread        ConversationThread?
+
+  @@unique([listingId, seekerUserId])
+}
+
+model ConversationThread {
+  id                  String        @id
+  applicationId       String        @unique
+  participantUserIds  String[]
+  locked              Boolean       @default(false)
+  application         Application   @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  messages            Message[]
+}
+
+model Message {
+  id            String   @id
+  threadId      String
+  senderUserId  String
+  body          String
+  createdAt     DateTime @default(now())
+  thread        ConversationThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  sender        User     @relation(fields: [senderUserId], references: [id], onDelete: Cascade)
+}
+
+model Report {
+  id          String          @id
+  targetType  ReportTargetType
+  targetId    String
+  reason      String
+  createdAt   DateTime        @default(now())
+  status      ReportStatus
+}
+
+model AdminAction {
+  id           String          @id
+  adminUserId  String
+  action       AdminActionType
+  targetId     String
+  reason       String
+  createdAt    DateTime        @default(now())
+  adminUser    User            @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+}
+
+model EmailLoginCode {
+  id          String   @id
+  userId      String?
+  email       String
+  codeHash    String
+  expiresAt   DateTime
+  consumedAt  DateTime?
+  createdAt   DateTime @default(now())
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+}
