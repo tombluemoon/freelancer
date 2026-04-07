@@ -2,13 +2,24 @@
   "name": "freelancer",
   "private": true,
   "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "dev": "concurrently -k -n api,web \"npm run dev:api\" \"npm run dev:web\"",
+    "dev:web": "npm run dev --workspace @freelancer/web",
+    "dev:api": "npm run dev --workspace @freelancer/api",
+    "build": "npm run build --workspace @freelancer/shared && npm run build --workspace @freelancer/api && npm run build --workspace @freelancer/web",
+    "db:generate": "prisma generate --schema apps/api/prisma/schema.prisma",
+    "db:push": "prisma db push --schema apps/api/prisma/schema.prisma",
+    "typecheck": "npm run typecheck --workspace @freelancer/shared && npm run typecheck --workspace @freelancer/api && npm run typecheck --workspace @freelancer/web",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier . --write",
     "format:check": "prettier . --check",
-    "test": "npm run test:unit",
+    "test": "npm run test:unit && npm run test:integration",
+    "test:coverage": "vitest run --coverage",
     "test:unit": "vitest run",
     "test:unit:watch": "vitest",
     "test:integration": "playwright test"
@@ -17,11 +28,21 @@
     "@eslint/js": "latest",
     "@playwright/test": "latest",
     "@types/node": "latest",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "@vitest/coverage-istanbul": "latest",
+    "@vitest/coverage-v8": "latest",
+    "concurrently": "latest",
     "eslint": "latest",
+    "eslint-config-next": "latest",
     "globals": "latest",
     "prettier": "latest",
+    "prisma": "6.18.0",
     "typescript": "latest",
     "typescript-eslint": "latest",
     "vitest": "latest"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.18.0"
   }
 }
